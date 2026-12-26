@@ -1,0 +1,6 @@
+/target
+/data
+*.csv
+*.pdb
+Thumbs.db
+.DS_Store
