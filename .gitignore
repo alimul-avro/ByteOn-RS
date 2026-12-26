@@ -1,4 +1,7 @@
 /target
+/dist
+/installer/target
+/installer/payload.zip
 /data
 *.csv
 *.pdb

@@ -35,6 +35,25 @@ impl AlertConfig {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TaskbarIntegration {
+    #[default]
+    Auto,
+    Embedded,
+    Overlay,
+}
+
+impl TaskbarIntegration {
+    pub fn label(self) -> &'static str {
+        match self {
+            TaskbarIntegration::Auto => "Auto",
+            TaskbarIntegration::Embedded => "Embedded child",
+            TaskbarIntegration::Overlay => "Docked overlay",
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppConfig {
@@ -50,6 +69,11 @@ pub struct AppConfig {
     pub enable_processes: bool,
     pub enable_power: bool,
     pub selected_network_adapter_id: String,
+    pub taskbar_enabled: bool,
+    pub taskbar_integration: TaskbarIntegration,
+    pub taskbar_hide_fullscreen: bool,
+    pub taskbar_show_labels: bool,
+    pub taskbar_show_graphs: bool,
     pub strip_enabled: bool,
     pub strip_x: i32,
     pub strip_y: i32,
@@ -76,7 +100,12 @@ impl Default for AppConfig {
             enable_processes: true,
             enable_power: true,
             selected_network_adapter_id: "auto".to_string(),
-            strip_enabled: true,
+            taskbar_enabled: true,
+            taskbar_integration: TaskbarIntegration::Auto,
+            taskbar_hide_fullscreen: true,
+            taskbar_show_labels: true,
+            taskbar_show_graphs: true,
+            strip_enabled: false,
             strip_x: -1,
             strip_y: -1,
             strip_click_through: false,
@@ -118,10 +147,22 @@ impl AppConfig {
     }
 
     pub fn load(path: &Path) -> Self {
-        let mut cfg = std::fs::read_to_string(path)
-            .ok()
-            .and_then(|text| serde_json::from_str::<AppConfig>(&text).ok())
+        let text = std::fs::read_to_string(path).ok();
+        // Configs from before the taskbar monitor existed have strip_enabled=true
+        // and no taskbar_enabled key. Move those users to the taskbar monitor
+        // instead of showing both monitors at once.
+        let legacy = text
+            .as_deref()
+            .and_then(|raw| serde_json::from_str::<serde_json::Value>(raw).ok())
+            .map(|value| value.get("taskbar_enabled").is_none() && value.get("strip_enabled").is_some())
+            .unwrap_or(false);
+        let mut cfg = text
+            .as_deref()
+            .and_then(|raw| serde_json::from_str::<AppConfig>(raw).ok())
             .unwrap_or_default();
+        if legacy {
+            cfg.strip_enabled = false;
+        }
         cfg.sanitize();
         cfg
     }
@@ -170,6 +211,36 @@ mod tests {
         assert_eq!(cfg.refresh_interval_ms, 1000);
         assert_eq!(cfg.theme_id, "midnight");
         assert!(cfg.strip_modules.contains(&"cpu".to_string()));
+        assert!(cfg.taskbar_enabled);
+        assert_eq!(cfg.taskbar_integration, TaskbarIntegration::Auto);
+        assert!(!cfg.strip_enabled);
+    }
+
+    #[test]
+    fn legacy_config_moves_floating_strip_to_taskbar() {
+        let mut path = std::env::temp_dir();
+        path.push(format!("byteon-rs-config-legacy-{}.json", std::process::id()));
+        std::fs::write(
+            &path,
+            r#"{"theme_id":"midnight","strip_enabled":true,"strip_modules":["cpu","ram"]}"#,
+        )
+        .unwrap();
+        let loaded = AppConfig::load(&path);
+        assert!(loaded.taskbar_enabled);
+        assert!(!loaded.strip_enabled);
+        assert_eq!(loaded.strip_modules, vec!["cpu".to_string(), "ram".to_string()]);
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn taskbar_integration_round_trips() {
+        let mut cfg = AppConfig::default();
+        cfg.taskbar_integration = TaskbarIntegration::Overlay;
+        cfg.taskbar_show_graphs = false;
+        let json = serde_json::to_string(&cfg).unwrap();
+        let back: AppConfig = serde_json::from_str(&json).unwrap();
+        assert_eq!(back.taskbar_integration, TaskbarIntegration::Overlay);
+        assert!(!back.taskbar_show_graphs);
     }
 
     #[test]
@@ -206,6 +277,7 @@ mod tests {
         let loaded = AppConfig::load(&path);
         assert_eq!(loaded.theme_id, "amoled_black");
         assert!(loaded.alerts.enabled);
+        assert!(loaded.taskbar_enabled);
         let _ = std::fs::remove_file(path);
     }
 

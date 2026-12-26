@@ -6,6 +6,7 @@ mod config;
 mod format;
 mod model;
 mod monitor;
+mod taskbar;
 mod theme;
 
 use app::{AppOptions, Page};
@@ -36,13 +37,13 @@ USAGE:
 OPTIONS:
     --snapshot               Print one JSON telemetry snapshot and exit
     --page <name>            Open on a page: overview, cpu, memory, gpu, network,
-                             storage, battery, processes, power, strip, themes,
-                             settings, about
+                             storage, battery, processes, power, taskbar, strip,
+                             themes, settings, about
     --theme <id>             Start with a built-in theme id (for example midnight
                              or amoled_black) and remember it
     --screenshot <file.png>  Save a PNG screenshot of the dashboard and exit
-                             (the monitor strip is hidden in this mode)
-    --no-strip               Do not open the floating monitor strip
+                             (the floating strip is hidden in this mode)
+    --no-strip               Do not open the taskbar monitor or floating strip
     -h, --help               Show this help
     -V, --version            Show the version
 
@@ -89,7 +90,7 @@ fn parse_args() -> Result<Cli, String> {
                 let value = take_value(&args, &mut i, "--page")?;
                 let page = Page::from_cli(&value).ok_or_else(|| {
                     format!(
-                        "unknown page '{value}'. Use one of: overview, cpu, memory, gpu, network, storage, battery, processes, power, strip, themes, settings, about"
+                        "unknown page '{value}'. Use one of: overview, cpu, memory, gpu, network, storage, battery, processes, power, taskbar, strip, themes, settings, about"
                     )
                 })?;
                 cli.page = Some(page);
@@ -221,7 +222,7 @@ fn main() {
         initial_page: cli.page.unwrap_or(Page::Overview),
         screenshot_path: cli.screenshot,
         theme_override: cli.theme,
-        no_strip: cli.no_strip || screenshot_mode,
+        no_strip: cli.no_strip,
     };
     if let Err(err) = app::run_gui(opts) {
         eprintln!("ByteOn-RS could not start the window: {err}");

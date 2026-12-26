@@ -344,7 +344,7 @@ impl ByteOnApp {
             ui,
             &theme,
             "Themes",
-            "27 built-in themes ported from ByteOn. Click a card to apply it everywhere, including the monitor strip. Hover for a live preview.",
+            "27 built-in themes ported from ByteOn. Click a card to apply it everywhere, including the taskbar monitor and floating strip. Hover for a live preview.",
         );
 
         let all_count = self.themes.len();
@@ -560,7 +560,7 @@ impl ByteOnApp {
                 ui,
                 &theme,
                 "Monitored Modules",
-                "Turn individual collectors off to save resources. Disabled modules show Off in cards and the strip.",
+                "Turn individual collectors off to save resources. Disabled modules show Off in cards, the taskbar monitor and the floating strip.",
             );
             let mut flags = [
                 self.draft.enable_cpu,
@@ -786,7 +786,7 @@ impl ByteOnApp {
             ui.add(
                 egui::Label::new(
                     RichText::new(
-                        "A native Windows dashboard rebuilt in Rust from ByteOn's design: live CPU, memory, GPU, network, storage, battery and power telemetry, a Running Apps process manager, a floating monitor strip, and all 27 ByteOn themes. It reads hardware through user-mode Windows APIs — no kernel driver, no background service.",
+                        "A native Windows dashboard rebuilt in Rust from ByteOn's design: live CPU, memory, GPU, network, storage, battery and power telemetry, a native Windows taskbar monitor, a Running Apps process manager, an optional floating monitor strip, and all 27 ByteOn themes. It reads hardware through user-mode Windows APIs — no kernel driver, no background service.",
                     )
                     .size(12.3)
                     .color(theme.palette.foreground),
@@ -803,7 +803,8 @@ impl ByteOnApp {
                     "Overview dashboard with live cards and quick controls",
                     "CPU, Memory, GPU, Network, Storage, Battery and Power pages",
                     "Running Apps manager: grouping, search, filters, sort, priority, pause/resume, End confirmation",
-                    "Floating always-on-top monitor strip with configurable modules",
+                    "Native Windows taskbar monitor: embedded child on Windows 10, docked overlay on Windows 11",
+                    "Optional floating always-on-top monitor strip with configurable modules",
                     "All 27 themes (7 light, 7 dark, 8 colorful, 5 special)",
                     "In-app sustained resource alerts",
                     "Persisted all-time network totals and portable data folder",
@@ -831,7 +832,8 @@ impl ByteOnApp {
             card(&mut cols[1], &theme, |ui| {
                 card_header(ui, &theme, "Not Ported (Scope Limits)", "");
                 let items = [
-                    "Real Windows taskbar embedding: the strip is a separate topmost window, not a Shell_TrayWnd toolbar",
+                    "Multi-monitor taskbar placement: the taskbar monitor docks on the primary taskbar only",
+                    "ByteOn's extended taskbar layouts and per-module surface styles",
                     "Startup Apps and Windows Services tabs",
                     "Tray icon, balloon notifications or a background daemon",
                     "Vendor-specific GPU tools (overclocking, fan curves, RGB)",
@@ -864,7 +866,7 @@ impl ByteOnApp {
             ui.add(
                 egui::Label::new(
                     RichText::new(
-                        "ByteOn-RS is an independent Rust port of ByteOn System Monitor by alimul-avro (C++/Win32). The floating strip is inspired by TrafficMonitor. The port keeps the ByteOn look, metric colors, theme palettes and feature set. ByteOn and this port are distributed under the Anti-996 License v1.0, with the upstream TrafficMonitor notice preserved in LICENSE and THIRD_PARTY_NOTICES.md.",
+                        "ByteOn-RS is an independent Rust port of ByteOn System Monitor by alimul-avro (C++/Win32). The taskbar monitor and floating strip are inspired by ByteOn and TrafficMonitor. The port keeps the ByteOn look, metric colors, theme palettes and feature set. ByteOn and this port are distributed under the Anti-996 License v1.0, with the upstream TrafficMonitor notice preserved in LICENSE and THIRD_PARTY_NOTICES.md.",
                     )
                     .size(12.2)
                     .color(theme.palette.foreground),
@@ -900,7 +902,7 @@ impl ByteOnApp {
                 "ByteOn-RS.exe --snapshot                         Print one JSON telemetry snapshot and exit",
                 "ByteOn-RS.exe --page processes                   Open a specific page",
                 "ByteOn-RS.exe --theme amoled_black               Start with a specific theme",
-                "ByteOn-RS.exe --screenshot shot.png --no-strip   Save a PNG of the dashboard and exit",
+                "ByteOn-RS.exe --screenshot shot.png              Save a PNG of the dashboard and exit",
                 "ByteOn-RS.exe --help                             Show every command-line option",
             ];
             for line in lines {

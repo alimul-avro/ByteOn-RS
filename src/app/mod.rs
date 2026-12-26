@@ -10,6 +10,10 @@ use crate::model::{MetricKind, SystemSnapshot};
 use crate::monitor::{
     self, AlertThresholds, Monitor, MonitoringSettings, PriorityChoice, ProcessSortBy,
 };
+use crate::taskbar::{
+    TaskbarHost, TaskbarView, REQUEST_FLOATING_SETTINGS, REQUEST_METRIC_BASE,
+    REQUEST_OPEN_DASHBOARD, REQUEST_TASKBAR_SETTINGS,
+};
 use crate::theme::{builtin_themes, theme_by_id, ThemeCategory, ThemeDefinition};
 use eframe::egui::{
     self, Align2, Color32, CornerRadius, FontId, Frame, Margin, RichText, Sense, Stroke, StrokeKind,
@@ -32,6 +36,7 @@ pub enum Page {
     Battery,
     Processes,
     Power,
+    Taskbar,
     Strip,
     Themes,
     Settings,
@@ -39,7 +44,7 @@ pub enum Page {
 }
 
 impl Page {
-    const NAV: [Page; 13] = [
+    const NAV: [Page; 14] = [
         Page::Processes,
         Page::Overview,
         Page::Power,
@@ -49,6 +54,7 @@ impl Page {
         Page::Network,
         Page::Storage,
         Page::Battery,
+        Page::Taskbar,
         Page::Strip,
         Page::Themes,
         Page::Settings,
@@ -66,7 +72,8 @@ impl Page {
             Page::Battery => "Battery",
             Page::Processes => "Processes",
             Page::Power => "Power",
-            Page::Strip => "Monitor Strip",
+            Page::Taskbar => "Taskbar",
+            Page::Strip => "Floating Strip",
             Page::Themes => "Themes",
             Page::Settings => "Settings",
             Page::About => "About",
@@ -84,7 +91,8 @@ impl Page {
             Page::Battery => "BAT",
             Page::Processes => "PROC",
             Page::Power => "PWR",
-            Page::Strip => "BAR",
+            Page::Taskbar => "TSK",
+            Page::Strip => "FLT",
             Page::Themes => "THM",
             Page::Settings => "SET",
             Page::About => "ABT",
@@ -102,7 +110,8 @@ impl Page {
             Page::Battery => "Battery charge, health and power rate",
             Page::Processes => "Search, group and manage running processes",
             Page::Power => "Measured CPU, GPU and system power draw",
-            Page::Strip => "Borderless always-on-top telemetry bar",
+            Page::Taskbar => "Native monitor inside the Windows taskbar",
+            Page::Strip => "Borderless always-on-top floating telemetry bar",
             Page::Themes => "27 built-in themes from the ByteOn palette",
             Page::Settings => "Refresh, modules, alerts and startup",
             Page::About => "Version, scope and attribution",
@@ -136,7 +145,8 @@ impl Page {
             "network" | "net" => Some(Page::Network),
             "storage" | "disk" | "disks" => Some(Page::Storage),
             "battery" | "bat" => Some(Page::Battery),
-            "strip" | "bar" | "taskbar" | "monitor" => Some(Page::Strip),
+            "taskbar" | "tb" => Some(Page::Taskbar),
+            "strip" | "bar" | "floating" | "monitor" => Some(Page::Strip),
             "themes" | "theme" => Some(Page::Themes),
             "settings" | "set" => Some(Page::Settings),
             "about" | "info" => Some(Page::About),
@@ -291,7 +301,9 @@ pub struct ByteOnApp {
     focus_search: bool,
     // Theme gallery
     theme_filter: Option<ThemeCategory>,
-    // Monitor strip
+    // Taskbar monitor
+    taskbar: TaskbarHost,
+    // Floating monitor strip
     strip_open: bool,
     // Screenshot harness
     frame_count: u64,
@@ -371,6 +383,7 @@ impl ByteOnApp {
             pending_kill: None,
             focus_search: false,
             theme_filter: None,
+            taskbar: TaskbarHost::start(),
             strip_open: false,
             frame_count: 0,
             ready_frames: 0,
@@ -476,10 +489,43 @@ impl ByteOnApp {
             }
         }
 
+        // Page requests from the native taskbar monitor (clicks and its menu).
+        if let Some(request) = self.taskbar.take_request() {
+            let target = match request {
+                REQUEST_OPEN_DASHBOARD => Some(Page::Overview),
+                REQUEST_TASKBAR_SETTINGS => Some(Page::Taskbar),
+                REQUEST_FLOATING_SETTINGS => Some(Page::Strip),
+                code if code >= REQUEST_METRIC_BASE => {
+                    let index = (code - REQUEST_METRIC_BASE) as usize;
+                    crate::model::MetricKind::ALL.get(index).map(|kind| match kind {
+                        crate::model::MetricKind::Cpu => Page::Cpu,
+                        crate::model::MetricKind::Ram => Page::Memory,
+                        crate::model::MetricKind::Gpu => Page::Gpu,
+                        crate::model::MetricKind::Network => Page::Network,
+                        crate::model::MetricKind::Battery => Page::Battery,
+                        crate::model::MetricKind::Storage => Page::Storage,
+                        crate::model::MetricKind::Power => Page::Power,
+                    })
+                }
+                _ => None,
+            };
+            if let Some(page) = target {
+                self.page = page;
+            }
+        }
+
         if self.applied_theme_id != self.theme.id {
             widgets::apply_theme(ctx, &self.theme);
             self.applied_theme_id = self.theme.id.to_string();
         }
+
+        // Keep the native taskbar monitor in sync with config, telemetry and theme.
+        self.taskbar.update(TaskbarView::from_state(
+            &self.cfg,
+            &self.snapshot,
+            &self.theme,
+            !self.opts.no_strip,
+        ));
 
         // Ctrl+F jumps to the process search box.
         if ctx.input(|i| i.modifiers.command && i.key_pressed(egui::Key::F)) {
@@ -589,6 +635,7 @@ impl ByteOnApp {
         ui.add_space(12.0);
 
         let selected_page = self.page;
+        ui.spacing_mut().item_spacing.y = 4.0;
         for page in Page::NAV {
             if sidebar_item(ui, page, page == selected_page, &theme, collapsed) {
                 self.page = page;
@@ -597,6 +644,7 @@ impl ByteOnApp {
                 }
             }
         }
+        ui.spacing_mut().item_spacing.y = 8.0;
 
         ui.add_space(10.0);
         ui.separator();
@@ -682,6 +730,7 @@ impl ByteOnApp {
             Page::Battery => self.page_battery(ui),
             Page::Processes => self.page_processes(ui),
             Page::Power => self.page_power(ui),
+            Page::Taskbar => self.page_taskbar_settings(ui),
             Page::Strip => self.page_strip_settings(ui),
             Page::Themes => self.page_themes(ui),
             Page::Settings => self.page_settings(ui),
@@ -727,8 +776,9 @@ impl ByteOnApp {
 
     fn show_strip(&mut self, ctx: &egui::Context) {
         let strip_id = egui::ViewportId::from_hash_of("byteon-monitor-strip");
-        if !self.cfg.strip_enabled || self.opts.no_strip {
-            if self.strip_open && !self.opts.no_strip {
+        let floating_hidden = self.opts.no_strip || self.opts.screenshot_path.is_some();
+        if !self.cfg.strip_enabled || floating_hidden {
+            if self.strip_open {
                 ctx.send_viewport_cmd_to(strip_id, egui::ViewportCommand::Close);
                 self.strip_open = false;
             }
