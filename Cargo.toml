@@ -8,7 +8,7 @@ repository = "https://github.com/alimul-avro/ByteOn-RS"
 readme = "README.md"
 
 [dependencies]
-eframe = { version = "=0.31.1", default-features = false, features = ["glow", "wgpu", "default_fonts"] }
+eframe = { version = "=0.38.1", default-features = false, features = ["glow", "wgpu", "default_fonts"] }
 # eframe's wgpu feature does not enable the DirectX 12 backend on its own; this does.
 wgpu = { version = "24.0", default-features = false, features = ["dx12"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
