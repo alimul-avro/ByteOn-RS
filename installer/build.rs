@@ -20,6 +20,6 @@ fn main() {
     }
     fs::copy(&payload, out_dir.join("payload.zip"))
         .unwrap_or_else(|e| panic!("copy payload {}: {e}", payload.display()));
-    let version = env::var("BYTEON_VERSION").unwrap_or_else(|_| "0.2.0".to_string());
+    let version = env::var("BYTEON_VERSION").unwrap_or_else(|_| "0.3.0".to_string());
     fs::write(out_dir.join("version.txt"), version.trim()).unwrap();
 }

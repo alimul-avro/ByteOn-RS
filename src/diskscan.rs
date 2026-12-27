@@ -27,6 +27,22 @@ pub struct ScanNode {
 }
 
 impl ScanNode {
+    /// Find a node anywhere under this node by its full path.
+    pub fn find(&self, target: &Path) -> Option<&ScanNode> {
+        if self.path == target {
+            return Some(self);
+        }
+        if !target.starts_with(&self.path) {
+            return None;
+        }
+        for child in &self.children {
+            if let Some(found) = child.find(target) {
+                return Some(found);
+            }
+        }
+        None
+    }
+
     pub fn remove_path(&mut self, target: &Path) -> Option<ScanNode> {
         if let Some(pos) = self.children.iter().position(|c| c.path == target) {
             let removed = self.children.remove(pos);
@@ -316,6 +332,22 @@ pub fn start(root: PathBuf) -> ScanHandle {
     handle
 }
 
+/// Open Windows File Explorer with `path` selected. Drive roots open directly.
+pub fn reveal_in_explorer(path: &Path) -> Result<(), String> {
+    let mut cmd = std::process::Command::new("explorer.exe");
+    match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => {
+            cmd.arg("/select,").arg(path);
+        }
+        _ => {
+            cmd.arg(path);
+        }
+    }
+    cmd.spawn()
+        .map(|_| ())
+        .map_err(|e| format!("explorer.exe failed to start: {e}"))
+}
+
 /// Delete a file or folder permanently. Refuses drive roots.
 pub fn delete_path(path: &Path, is_dir: bool) -> Result<(), String> {
     if path.parent().is_none() {
@@ -404,6 +436,35 @@ mod tests {
         assert_eq!(clean_root(Path::new("C:\\Temp\\")).display().to_string(), "C:\\Temp");
         assert_eq!(root_name(Path::new("C:\\")), "C:");
         assert_eq!(root_name(Path::new("C:\\Temp")), "Temp");
+    }
+
+    #[test]
+    fn find_locates_nested_nodes_and_skips_other_paths() {
+        let sub = ScanNode {
+            name: "sub".to_string(),
+            path: PathBuf::from("root\\sub"),
+            size: 60,
+            is_dir: true,
+            files: 1,
+            dirs: 1,
+            children: vec![file("root\\sub\\big.bin", 60)],
+        };
+        let root = ScanNode {
+            name: "root".to_string(),
+            path: PathBuf::from("root"),
+            size: 100,
+            is_dir: true,
+            files: 2,
+            dirs: 2,
+            children: vec![sub, file("root\\small.txt", 40)],
+        };
+        assert_eq!(root.find(Path::new("root")).map(|n| n.size), Some(100));
+        assert_eq!(
+            root.find(Path::new("root\\sub\\big.bin")).map(|n| n.size),
+            Some(60)
+        );
+        assert!(root.find(Path::new("root\\missing")).is_none());
+        assert!(root.find(Path::new("other\\sub")).is_none());
     }
 
     #[test]

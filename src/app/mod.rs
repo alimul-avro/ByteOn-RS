@@ -322,7 +322,8 @@ pub struct ByteOnApp {
     analyzer_scan: Option<crate::diskscan::ScanHandle>,
     analyzer_progress: crate::diskscan::Progress,
     analyzer_result: Option<crate::diskscan::ScanResult>,
-    analyzer_current: Vec<usize>,
+    analyzer_selected: Option<PathBuf>,
+    analyzer_expanded: HashSet<PathBuf>,
     analyzer_status: Option<(String, bool)>,
     pending_delete: Option<PendingDelete>,
     // Theme gallery
@@ -412,7 +413,8 @@ impl ByteOnApp {
             analyzer_scan: None,
             analyzer_progress: crate::diskscan::Progress::default(),
             analyzer_result: None,
-            analyzer_current: Vec::new(),
+            analyzer_selected: None,
+            analyzer_expanded: HashSet::new(),
             analyzer_status: None,
             pending_delete: None,
             theme_filter: None,
@@ -522,13 +524,16 @@ impl ByteOnApp {
                         freed = removed.size;
                     }
                 }
-                let still_valid = self
-                    .analyzer_result
+                // Drop selection and expanded branches inside the removed item.
+                self.analyzer_expanded
+                    .retain(|p| !p.starts_with(&pending.path));
+                if self
+                    .analyzer_selected
                     .as_ref()
-                    .and_then(|r| analyzer_node_at(&r.root, &self.analyzer_current))
-                    .is_some();
-                if !still_valid {
-                    self.analyzer_current.clear();
+                    .map(|p| p.starts_with(&pending.path))
+                    .unwrap_or(false)
+                {
+                    self.analyzer_selected = None;
                 }
                 let what = if pending.is_dir { "folder" } else { "file" };
                 let message = format!(
@@ -1017,17 +1022,6 @@ impl eframe::App for ByteOnApp {
 fn default_analyzer_path() -> String {
     let drive = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".to_string());
     format!("{drive}\\")
-}
-
-fn analyzer_node_at<'a>(
-    root: &'a crate::diskscan::ScanNode,
-    indices: &[usize],
-) -> Option<&'a crate::diskscan::ScanNode> {
-    let mut node = root;
-    for &i in indices {
-        node = node.children.get(i)?;
-    }
-    Some(node)
 }
 
 fn save_color_image(path: &std::path::Path, image: &egui::ColorImage) {
