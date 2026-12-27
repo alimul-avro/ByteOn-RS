@@ -34,7 +34,7 @@ Adds the **Disk Analyzer** — a lightweight TreeSize-style tool for finding and
 ## Verified on the build machine
 
 - `cargo test`: 40 unit tests pass, including 3 new tests for the Disk Analyzer scanner and delete helper.
-- The app was not opened on screen in this build session. The Disk Analyzer page layout, progress view and delete dialog were compiled and unit-tested, but not clicked through by hand. Check them on a real desktop.
+- The Disk Analyzer page was rendered with `--screenshot --page analyzer` on the build machine and checked (see `docs/screenshots/analyzer.png`). A full scan with results, the progress view and the delete dialog were not clicked through by hand. Check them on a real desktop.
 
 ## Known limits
 

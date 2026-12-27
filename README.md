@@ -66,7 +66,7 @@ ByteOn-RS is a Rust port of [ByteOn](https://github.com/alimul-avro/ByteOn), the
 
 ## Screenshots — from the running app
 
-These are real captures from the running Rust application, saved with `byteon-rs.exe --screenshot` at 1280×720. They were taken on a 4 vCPU Windows 10 22H2 VM with 4 GB RAM, a Microsoft Basic Render Driver, no battery and no RAPL/ACPI power meter, so tiles that need those sensors honestly show **N/A** (or are empty on the Battery page). On physical hardware those tiles fill in.
+These are real captures from the running Rust application, saved with `byteon-rs.exe --screenshot` at 1280×720. They were taken on a 4 vCPU Windows 10 22H2 VM with 4 GB RAM, a Microsoft Basic Render Driver, no battery and no RAPL/ACPI power meter, so tiles that need those sensors honestly show **N/A** (or are empty on the Battery page). On physical hardware those tiles fill in. The Disk Analyzer capture is from the v0.2.0 build machine.
 
 | System overview | Taskbar monitor settings |
 | :---: | :---: |
@@ -79,6 +79,8 @@ These are real captures from the running Rust application, saved with `byteon-rs
 | ![ByteOn-RS network page](docs/screenshots/network.png) | ![ByteOn-RS floating strip settings](docs/screenshots/strip.png) |
 | **Settings** | **About** |
 | ![ByteOn-RS settings page](docs/screenshots/settings.png) | ![ByteOn-RS about page](docs/screenshots/about.png) |
+| **Disk Analyzer — new in v0.2.0** | |
+| ![ByteOn-RS disk analyzer page](docs/screenshots/analyzer.png) | |
 
 More real captures in [`docs/screenshots/`](docs/screenshots/): [Memory](docs/screenshots/memory.png), [GPU](docs/screenshots/gpu.png), [Storage](docs/screenshots/storage.png) and [Battery](docs/screenshots/battery.png).
 
@@ -337,7 +339,7 @@ ByteOn-RS intentionally keeps a smaller surface than the original ByteOn:
 
 - `cargo test`: **40 unit tests pass** (format, config, taskbar integration settings and legacy migration, themes, CPU utilization math, power precedence, process grouping/sorting/search, alert sustain logic, PDH-related parsing helpers, disk scan tree updates and file deletion).
 - The 14 original pages were rendered and visually checked through `--screenshot` on the Windows 10 22H2 VM; the screenshots in `docs/screenshots/` come from those runs. The live taskbar capture `docs/screenshots/taskbar-monitor.png` comes from the running release build.
-- The new Disk Analyzer page (v0.2.0) and its delete dialog compile and are covered by unit tests for scanning, tree size updates and file deletion. They were not clicked through on screen in this build session.
+- The new Disk Analyzer page (v0.2.0) was rendered with `--screenshot --page analyzer` on the build machine and visually checked (capture: `docs/screenshots/analyzer.png`): scan controls, quick-pick buttons, help text and the sidebar entry show correctly. An actual full scan, the result table and the delete dialog were not clicked through by hand in this build session; they are covered by unit tests for scanning, tree size updates and file deletion.
 - **Taskbar monitor, embedded mode:** verified live on Windows 10 22H2 (build 19045). The worker created `ByteOnRsTaskbarMonitor` as a child of `Shell_TrayWnd` at `543,683–1065,717` (522×34). A `PrintWindow` capture shows the rendered modules and history bars. The Taskbar page reported **Active · embedded in the taskbar**.
 - **Taskbar monitor, overlay mode:** forced with `"taskbar_integration":"overlay"` on the same Windows 10 VM. The worker created a topmost, no-activate popup at the same taskbar rectangle, and its `PrintWindow` capture rendered correctly. Overlay mode was **not** run on a real Windows 11 machine; automatic selection on Windows 11 (registry build 22000 or newer) is implemented but was not observed here.
 - **Taskbar interaction:** a synthetic left-click on the overlay widget restored a minimized dashboard. `--no-strip` produced no taskbar window. A real mouse click, the right-click menu, auto-hide in fullscreen, taskbar auto-hide retraction and Explorer restart recovery were not exercised automatically.
