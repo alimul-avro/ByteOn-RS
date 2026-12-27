@@ -3,6 +3,7 @@
 mod app;
 mod autostart;
 mod config;
+mod diskscan;
 mod format;
 mod model;
 mod monitor;
@@ -37,8 +38,8 @@ USAGE:
 OPTIONS:
     --snapshot               Print one JSON telemetry snapshot and exit
     --page <name>            Open on a page: overview, cpu, memory, gpu, network,
-                             storage, battery, processes, power, taskbar, strip,
-                             themes, settings, about
+                             storage, analyzer, battery, processes, power,
+                             taskbar, strip, themes, settings, about
     --theme <id>             Start with a built-in theme id (for example midnight
                              or amoled_black) and remember it
     --screenshot <file.png>  Save a PNG screenshot of the dashboard and exit
@@ -90,7 +91,7 @@ fn parse_args() -> Result<Cli, String> {
                 let value = take_value(&args, &mut i, "--page")?;
                 let page = Page::from_cli(&value).ok_or_else(|| {
                     format!(
-                        "unknown page '{value}'. Use one of: overview, cpu, memory, gpu, network, storage, battery, processes, power, taskbar, strip, themes, settings, about"
+                        "unknown page '{value}'. Use one of: overview, cpu, memory, gpu, network, storage, analyzer, battery, processes, power, taskbar, strip, themes, settings, about"
                     )
                 })?;
                 cli.page = Some(page);

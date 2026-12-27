@@ -1,3 +1,4 @@
+mod pages_analyzer;
 mod pages_config;
 mod pages_hardware;
 mod pages_overview;
@@ -33,6 +34,7 @@ pub enum Page {
     Gpu,
     Network,
     Storage,
+    Analyzer,
     Battery,
     Processes,
     Power,
@@ -44,7 +46,7 @@ pub enum Page {
 }
 
 impl Page {
-    const NAV: [Page; 14] = [
+    const NAV: [Page; 15] = [
         Page::Processes,
         Page::Overview,
         Page::Power,
@@ -53,6 +55,7 @@ impl Page {
         Page::Gpu,
         Page::Network,
         Page::Storage,
+        Page::Analyzer,
         Page::Battery,
         Page::Taskbar,
         Page::Strip,
@@ -69,6 +72,7 @@ impl Page {
             Page::Gpu => "GPU",
             Page::Network => "Network",
             Page::Storage => "Storage",
+            Page::Analyzer => "Disk Analyzer",
             Page::Battery => "Battery",
             Page::Processes => "Processes",
             Page::Power => "Power",
@@ -88,6 +92,7 @@ impl Page {
             Page::Gpu => "GPU",
             Page::Network => "NET",
             Page::Storage => "DSK",
+            Page::Analyzer => "TREE",
             Page::Battery => "BAT",
             Page::Processes => "PROC",
             Page::Power => "PWR",
@@ -107,6 +112,7 @@ impl Page {
             Page::Gpu => "Graphics adapters, VRAM and engine utilization",
             Page::Network => "Live throughput and active adapters",
             Page::Storage => "Disk activity and fixed volumes",
+            Page::Analyzer => "Scan folders, find large files, free space",
             Page::Battery => "Battery charge, health and power rate",
             Page::Processes => "Search, group and manage running processes",
             Page::Power => "Measured CPU, GPU and system power draw",
@@ -125,7 +131,7 @@ impl Page {
             Page::Memory => crate::theme::metric_color(theme, M::Ram),
             Page::Gpu => crate::theme::metric_color(theme, M::Gpu),
             Page::Network => crate::theme::metric_color(theme, M::Network),
-            Page::Storage => crate::theme::metric_color(theme, M::Storage),
+            Page::Storage | Page::Analyzer => crate::theme::metric_color(theme, M::Storage),
             Page::Battery => crate::theme::metric_color(theme, M::Battery),
             Page::Power => crate::theme::metric_color(theme, M::Power),
             Page::Themes => theme.palette.ram_graph,
@@ -144,6 +150,9 @@ impl Page {
             "gpu" | "graphics" => Some(Page::Gpu),
             "network" | "net" => Some(Page::Network),
             "storage" | "disk" | "disks" => Some(Page::Storage),
+            "analyzer" | "analyse" | "analyze" | "tree" | "treesize" | "diskspace" | "space" => {
+                Some(Page::Analyzer)
+            }
             "battery" | "bat" => Some(Page::Battery),
             "taskbar" | "tb" => Some(Page::Taskbar),
             "strip" | "bar" | "floating" | "monitor" => Some(Page::Strip),
@@ -170,6 +179,15 @@ impl ProcFilter {
             ProcFilter::HighMemory => ">100 MB",
         }
     }
+}
+
+#[derive(Clone, Debug)]
+pub struct PendingDelete {
+    pub path: PathBuf,
+    pub name: String,
+    pub size: u64,
+    pub is_dir: bool,
+    pub items: u64,
 }
 
 #[derive(Clone, Debug)]
@@ -299,6 +317,14 @@ pub struct ByteOnApp {
     proc_status: Option<(String, bool)>,
     pending_kill: Option<PendingKill>,
     focus_search: bool,
+    // Disk analyzer
+    analyzer_path: String,
+    analyzer_scan: Option<crate::diskscan::ScanHandle>,
+    analyzer_progress: crate::diskscan::Progress,
+    analyzer_result: Option<crate::diskscan::ScanResult>,
+    analyzer_current: Vec<usize>,
+    analyzer_status: Option<(String, bool)>,
+    pending_delete: Option<PendingDelete>,
     // Theme gallery
     theme_filter: Option<ThemeCategory>,
     // Taskbar monitor
@@ -382,6 +408,13 @@ impl ByteOnApp {
             proc_status: None,
             pending_kill: None,
             focus_search: false,
+            analyzer_path: default_analyzer_path(),
+            analyzer_scan: None,
+            analyzer_progress: crate::diskscan::Progress::default(),
+            analyzer_result: None,
+            analyzer_current: Vec::new(),
+            analyzer_status: None,
+            pending_delete: None,
             theme_filter: None,
             taskbar: TaskbarHost::start(),
             strip_open: false,
@@ -475,6 +508,43 @@ impl ByteOnApp {
             self.set_toast(summary, false);
         }
         self.monitor.request_immediate();
+    }
+
+    fn execute_pending_delete(&mut self) {
+        let Some(pending) = self.pending_delete.take() else {
+            return;
+        };
+        match crate::diskscan::delete_path(&pending.path, pending.is_dir) {
+            Ok(()) => {
+                let mut freed = pending.size;
+                if let Some(result) = self.analyzer_result.as_mut() {
+                    if let Some(removed) = result.root.remove_path(&pending.path) {
+                        freed = removed.size;
+                    }
+                }
+                let still_valid = self
+                    .analyzer_result
+                    .as_ref()
+                    .and_then(|r| analyzer_node_at(&r.root, &self.analyzer_current))
+                    .is_some();
+                if !still_valid {
+                    self.analyzer_current.clear();
+                }
+                let what = if pending.is_dir { "folder" } else { "file" };
+                let message = format!(
+                    "Deleted {what} {} and freed {}.",
+                    pending.name,
+                    crate::format::format_bytes(freed, 1)
+                );
+                self.analyzer_status = Some((message.clone(), true));
+                self.set_toast(message, true);
+            }
+            Err(err) => {
+                let message = format!("Could not delete {}: {err}", pending.name);
+                self.analyzer_status = Some((message.clone(), false));
+                self.set_toast(message, false);
+            }
+        }
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -574,6 +644,7 @@ impl ByteOnApp {
             });
 
         self.ui_confirm_dialog(ctx);
+        self.ui_delete_dialog(ctx);
         self.ui_toast(ctx);
         self.show_strip(ctx);
         self.handle_screenshot(ctx);
@@ -581,7 +652,9 @@ impl ByteOnApp {
         if self.opts.screenshot_path.is_some() {
             ctx.request_repaint();
         } else {
-            let wait = if self.page == Page::Processes || self.snapshot.alert_active {
+            let wait = if self.analyzer_scan.is_some() {
+                100
+            } else if self.page == Page::Processes || self.snapshot.alert_active {
                 250
             } else {
                 500
@@ -700,7 +773,7 @@ impl ByteOnApp {
             }
             ui.add_space(6.0);
             ui.label(
-                RichText::new("ByteOn-RS v0.1.0")
+                RichText::new(format!("ByteOn-RS v{}", env!("CARGO_PKG_VERSION")))
                     .size(10.5)
                     .strong()
                     .color(theme.palette.secondary_text),
@@ -727,6 +800,7 @@ impl ByteOnApp {
             Page::Gpu => self.page_gpu(ui),
             Page::Network => self.page_network(ui),
             Page::Storage => self.page_storage(ui),
+            Page::Analyzer => self.page_analyzer(ui),
             Page::Battery => self.page_battery(ui),
             Page::Processes => self.page_processes(ui),
             Page::Power => self.page_power(ui),
@@ -938,6 +1012,22 @@ impl eframe::App for ByteOnApp {
     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         ByteOnApp::update(self, ctx, frame);
     }
+}
+
+fn default_analyzer_path() -> String {
+    let drive = std::env::var("SystemDrive").unwrap_or_else(|_| "C:".to_string());
+    format!("{drive}\\")
+}
+
+fn analyzer_node_at<'a>(
+    root: &'a crate::diskscan::ScanNode,
+    indices: &[usize],
+) -> Option<&'a crate::diskscan::ScanNode> {
+    let mut node = root;
+    for &i in indices {
+        node = node.children.get(i)?;
+    }
+    Some(node)
 }
 
 fn save_color_image(path: &std::path::Path, image: &egui::ColorImage) {

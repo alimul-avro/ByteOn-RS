@@ -772,7 +772,12 @@ impl ByteOnApp {
                                 .strong()
                                 .color(theme.palette.foreground),
                         );
-                        pill(ui, "v0.1.0", theme.palette.accent_hover, &theme);
+                        pill(
+                            ui,
+                            &format!("v{}", env!("CARGO_PKG_VERSION")),
+                            theme.palette.accent_hover,
+                            &theme,
+                        );
                         pill(ui, "RUST PORT", theme.palette.status_good, &theme);
                     });
                     ui.label(
@@ -802,6 +807,7 @@ impl ByteOnApp {
                 let items = [
                     "Overview dashboard with live cards and quick controls",
                     "CPU, Memory, GPU, Network, Storage, Battery and Power pages",
+                    "Disk Analyzer: fast folder scan, largest items first, delete with confirmation",
                     "Running Apps manager: grouping, search, filters, sort, priority, pause/resume, End confirmation",
                     "Native Windows taskbar monitor: embedded child on Windows 10, docked overlay on Windows 11",
                     "Optional floating always-on-top monitor strip with configurable modules",

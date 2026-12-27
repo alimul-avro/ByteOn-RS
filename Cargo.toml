@@ -1,6 +1,6 @@
 [package]
 name = "byteon-rs"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "ByteOn System Monitor rebuilt in Rust — native Windows dashboard, live hardware telemetry, power meter, and process manager."
 license = "Anti-996"

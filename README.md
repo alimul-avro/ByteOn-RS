@@ -16,7 +16,7 @@
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2021%20edition-000000?style=flat-square&logo=rust&logoColor=white">
   <img alt="UI" src="https://img.shields.io/badge/UI-egui%20%2B%20wgpu-EA5A1E?style=flat-square">
   <img alt="Kernel drivers" src="https://img.shields.io/badge/Kernel%20drivers-zero-16A34A?style=flat-square">
-  <img alt="Tests" src="https://img.shields.io/badge/Tests-37%20passed-22C55E?style=flat-square">
+  <img alt="Tests" src="https://img.shields.io/badge/Tests-40%20passed-22C55E?style=flat-square">
   <img alt="License" src="https://img.shields.io/badge/License-Anti--996%20v1.0-6366F1?style=flat-square">
 </p>
 
@@ -24,13 +24,13 @@
 
 ## Download and install
 
-Get the latest build from [GitHub Releases](https://github.com/alimul-avro/ByteOn-RS/releases/latest). Version **v0.1.0** assets:
+Get the latest build from [GitHub Releases](https://github.com/alimul-avro/ByteOn-RS/releases/latest). Version **v0.2.0** assets:
 
 | File | Use |
 | --- | --- |
-| [`ByteOn-RS-0.1.0-win64-setup.exe`](https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.1.0/ByteOn-RS-0.1.0-win64-setup.exe) | **Recommended.** Per-user installer. No administrator rights needed. |
-| [`ByteOn-RS-0.1.0-win64-portable.zip`](https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.1.0/ByteOn-RS-0.1.0-win64-portable.zip) | Portable build. Extract the zip and run `byteon-rs.exe`. |
-| [`SHA256SUMS.txt`](https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.1.0/SHA256SUMS.txt) | SHA-256 checksums for both files. |
+| [`ByteOn-RS-0.2.0-win64-setup.exe`](https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.2.0/ByteOn-RS-0.2.0-win64-setup.exe) | **Recommended.** Per-user installer. No administrator rights needed. |
+| [`ByteOn-RS-0.2.0-win64-portable.zip`](https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.2.0/ByteOn-RS-0.2.0-win64-portable.zip) | Portable build. Extract the zip and run `byteon-rs.exe`. |
+| [`SHA256SUMS.txt`](https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.2.0/SHA256SUMS.txt) | SHA-256 checksums for both files. |
 
 **Installer**
 
@@ -38,25 +38,26 @@ Get the latest build from [GitHub Releases](https://github.com/alimul-avro/ByteO
 - Asks whether ByteOn-RS should start automatically when you sign in.
 - Registers ByteOn-RS in **Settings > Apps** (Add or Remove Programs) with an uninstaller.
 - Keeps your settings in `%APPDATA%\ByteOn-RS` when you upgrade or uninstall.
-- Silent install: `ByteOn-RS-0.1.0-win64-setup.exe /SILENT`
+- Silent install: `ByteOn-RS-0.2.0-win64-setup.exe /SILENT`
 - Silent uninstall: `"%LOCALAPPDATA%\Programs\ByteOn-RS\byteon-rs-setup.exe" --uninstall /SILENT`. Interactive uninstall is available from **Settings > Apps**.
 
 **Portable**
 
-- Extract `ByteOn-RS-0.1.0-win64-portable.zip` to any folder and run `byteon-rs.exe`.
+- Extract `ByteOn-RS-0.2.0-win64-portable.zip` to any folder and run `byteon-rs.exe`.
 - Add an empty file named `portable.flag` next to `byteon-rs.exe` to store settings in `.\data` instead of `%APPDATA%\ByteOn-RS`.
 
 **Notes**
 
 - **Requirements:** Windows 10 or Windows 11 (x64).
-- The binaries are not code-signed, so Windows SmartScreen can show a warning. Check the SHA-256 hash before you run them: `Get-FileHash .\ByteOn-RS-0.1.0-win64-setup.exe -Algorithm SHA256` in PowerShell, or `sha256sum -c SHA256SUMS.txt` in Git Bash.
+- The binaries are not code-signed, so Windows SmartScreen can show a warning. Check the SHA-256 hash before you run them: `Get-FileHash .\ByteOn-RS-0.2.0-win64-setup.exe -Algorithm SHA256` in PowerShell, or `sha256sum -c SHA256SUMS.txt` in Git Bash.
 - The release binaries use only Windows system DLLs. No MinGW runtime DLL is needed.
 
 ## What is ByteOn-RS?
 
 ByteOn-RS is a Rust port of [ByteOn](https://github.com/alimul-avro/ByteOn), the C++/Win32 Windows system monitor. It keeps the ByteOn dashboard design, metric colors, theme palettes and feature set, and rebuilds the whole application in Rust with [egui](https://github.com/emilk/egui) / eframe and [windows-rs](https://github.com/microsoft/windows-rs).
 
-- **14 pages:** Overview, CPU, Memory, GPU, Network, Storage, Battery, Processes, Power, Taskbar, Floating Strip, Themes, Settings and About.
+- **15 pages:** Overview, CPU, Memory, GPU, Network, Storage, Disk Analyzer, Battery, Processes, Power, Taskbar, Floating Strip, Themes, Settings and About.
+- **Disk Analyzer:** a lightweight TreeSize-style folder scanner. Scan a drive or folder in the background with live progress and Stop, see folders and files sorted by size with percent of the current folder, open subfolders, and delete files or folders with a confirmation dialog.
 - **Native Windows taskbar monitor:** a real Win32 window docked next to the system tray. It is an embedded child of the Windows 10 taskbar and a docked topmost overlay on Windows 11.
 - **All 27 ByteOn themes** (7 light, 7 dark, 8 colorful, 5 special).
 - **Grouped task manager:** search, filters, sort, app grouping, priority, pause/resume and End with confirmation.
@@ -186,6 +187,7 @@ All 27 ByteOn palettes are included and recolor the whole interface, charts, sta
 | Multi-monitor taskbar placement | Not ported — the taskbar monitor docks on the primary taskbar only |
 | Vendor GPU tools (overclocking, fan curves, RGB) and kernel-driver sensor chips | Not ported — user-mode telemetry only |
 | Persisted network totals and portable data folder | Ported |
+| Disk Analyzer (folder scan, largest items first, delete with confirmation) | Added in v0.2.0 |
 | JSON snapshot, page/theme launch flags and screenshot helper | Added for the Rust port |
 
 ## Requirements and build
@@ -251,7 +253,7 @@ ByteOn-RS.exe [OPTIONS]
   -V, --version            Show the version
 ```
 
-- **Pages for `--page`:** `overview`, `cpu`, `memory`, `gpu`, `network`, `storage`, `battery`, `processes`, `power`, `taskbar`, `strip`, `themes`, `settings`, `about`.
+- **Pages for `--page`:** `overview`, `cpu`, `memory`, `gpu`, `network`, `storage`, `analyzer`, `battery`, `processes`, `power`, `taskbar`, `strip`, `themes`, `settings`, `about`.
 - **Theme ids for `--theme`:** any id from the [themes table](#themes), for example `midnight`, `amoled_black`, `pure_white`, `neon` or `high_contrast`.
 - **`--screenshot`** waits for several telemetry samples so charts have live data, saves a 1280×720 PNG to the given path, then exits. The path must end in `.png`. The floating strip is hidden; the taskbar monitor stays live.
 - **`--no-strip`** disables the taskbar monitor and the floating strip for that run (it does not change the saved settings). Use `--page taskbar` to turn the taskbar monitor on or off permanently.
@@ -269,7 +271,7 @@ Examples:
 ### Installer command line
 
 ```text
-ByteOn-RS-0.1.0-win64-setup.exe [OPTIONS]
+ByteOn-RS-0.2.0-win64-setup.exe [OPTIONS]
 
   /SILENT                  Install without dialogs (also /S, /VERYSILENT)
   --uninstall              Remove an existing per-user installation
@@ -299,11 +301,13 @@ src/
     pages_overview.rs    Overview dashboard, Taskbar page and Floating Strip page/view
     pages_hardware.rs    CPU, Memory, GPU, Network, Storage, Battery, Power pages
     pages_processes.rs   Running Apps task manager
+    pages_analyzer.rs    Disk Analyzer page (scan progress, folder browser, delete)
     pages_config.rs      Themes, Settings, About pages
   monitor/
     mod.rs           collector thread, sampling loop, alert thresholds
     cpu.rs memory.rs gpu.rs network.rs storage.rs battery.rs power.rs processes.rs
     pdh.rs           PDH query helper
+  diskscan.rs        background folder scanner for the Disk Analyzer, safe delete
   taskbar.rs         native Win32 taskbar monitor worker thread, GDI painting, menus
   model.rs           snapshot, telemetry and history data types
   config.rs          AppConfig, data folder, JSON load/save, legacy config migration
@@ -331,8 +335,9 @@ ByteOn-RS intentionally keeps a smaller surface than the original ByteOn:
 
 ## Verified scope
 
-- `cargo test`: **37 unit tests pass** (format, config, taskbar integration settings and legacy migration, themes, CPU utilization math, power precedence, process grouping/sorting/search, alert sustain logic, PDH-related parsing helpers).
-- All 14 pages were rendered and visually checked through `--screenshot` on the Windows 10 22H2 VM; the screenshots in `docs/screenshots/` come from those runs. The live taskbar capture `docs/screenshots/taskbar-monitor.png` comes from the running release build.
+- `cargo test`: **40 unit tests pass** (format, config, taskbar integration settings and legacy migration, themes, CPU utilization math, power precedence, process grouping/sorting/search, alert sustain logic, PDH-related parsing helpers, disk scan tree updates and file deletion).
+- The 14 original pages were rendered and visually checked through `--screenshot` on the Windows 10 22H2 VM; the screenshots in `docs/screenshots/` come from those runs. The live taskbar capture `docs/screenshots/taskbar-monitor.png` comes from the running release build.
+- The new Disk Analyzer page (v0.2.0) and its delete dialog compile and are covered by unit tests for scanning, tree size updates and file deletion. They were not clicked through on screen in this build session.
 - **Taskbar monitor, embedded mode:** verified live on Windows 10 22H2 (build 19045). The worker created `ByteOnRsTaskbarMonitor` as a child of `Shell_TrayWnd` at `543,683–1065,717` (522×34). A `PrintWindow` capture shows the rendered modules and history bars. The Taskbar page reported **Active · embedded in the taskbar**.
 - **Taskbar monitor, overlay mode:** forced with `"taskbar_integration":"overlay"` on the same Windows 10 VM. The worker created a topmost, no-activate popup at the same taskbar rectangle, and its `PrintWindow` capture rendered correctly. Overlay mode was **not** run on a real Windows 11 machine; automatic selection on Windows 11 (registry build 22000 or newer) is implemented but was not observed here.
 - **Taskbar interaction:** a synthetic left-click on the overlay widget restored a minimized dashboard. `--no-strip` produced no taskbar window. A real mouse click, the right-click menu, auto-hide in fullscreen, taskbar auto-hide retraction and Explorer restart recovery were not exercised automatically.
