@@ -1,0 +1,15 @@
+{
+  "description": "The ByteOn system monitor rebuilt in Rust, with a power meter, a process manager and a floating strip.",
+  "tagline": "ByteOn, rebuilt from the ground up in Rust.",
+  "tags": [
+    "Rust",
+    "egui",
+    "wgpu"
+  ],
+  "logo": "assets/byteon-icon-128.png",
+  "colors": [
+    "#b4501f",
+    "#191420"
+  ],
+  "pc": ".github/website/pc.webp"
+}
