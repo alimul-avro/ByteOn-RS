@@ -7,15 +7,15 @@
 
 <p align="center">
   <a href="https://github.com/alimul-avro/ByteOn-RS/releases/latest"><img src="https://img.shields.io/github/v/release/alimul-avro/ByteOn-RS?style=flat-square&label=version&color=b4501f" alt="Latest version"></a>
-  <img src="https://img.shields.io/badge/Windows-191420?style=flat-square" alt="Windows">
-  <img src="https://img.shields.io/badge/Rust-191420?style=flat-square" alt="Rust">
-  <img src="https://img.shields.io/badge/egui-191420?style=flat-square" alt="egui">
-  <img src="https://img.shields.io/badge/wgpu-191420?style=flat-square" alt="wgpu">
+  <img src="https://img.shields.io/badge/Windows-57606a?style=flat-square" alt="Windows">
+  <img src="https://img.shields.io/badge/Rust-57606a?style=flat-square" alt="Rust">
+  <img src="https://img.shields.io/badge/egui-57606a?style=flat-square" alt="egui">
+  <img src="https://img.shields.io/badge/wgpu-57606a?style=flat-square" alt="wgpu">
 </p>
 
 <p align="center">
   <a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://img.shields.io/badge/Take%20the%20tour-b4501f?style=for-the-badge" alt="Take the tour"></a>
-  <a href="https://github.com/alimul-avro/ByteOn-RS/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Windows-191420?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows"></a>
+  <a href="https://github.com/alimul-avro/ByteOn-RS/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Windows-b4501f?style=for-the-badge" alt="Download for Windows"></a>
 </p>
 
 <p align="center"><sub><b>15</b> pages &nbsp;·&nbsp; <b>27</b> themes &nbsp;·&nbsp; <b>0</b> kernel drivers &nbsp;·&nbsp; <b>1.0 s</b> refresh</sub></p>
