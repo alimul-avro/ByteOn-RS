@@ -1,0 +1,90 @@
+{
+ "title": "System Monitor in Rust for Windows",
+ "kind": "Screenshot",
+ "app": "UtilitiesApplication",
+ "os": "Windows",
+ "meet": {
+  "text": "ByteOn-RS keeps the design, colours and themes of ByteOn on a new Rust engine.",
+  "points": [
+   ["Everything live", "15 pages of readings, down to each core."],
+   ["On your taskbar", "A native taskbar monitor and a click-through floating strip."],
+   ["See the watts", "CPU, GPU and system power."],
+   ["Find what fills your drive", "A disk analyser with progress and a Stop button."],
+   ["Familiar look", "The design, colours and themes of ByteOn."],
+   ["Light and safe", "No kernel driver and no background service."]
+  ]
+ },
+ "problem": "ByteOn is written in C++. This project rebuilds the same tool in Rust, page by page.",
+ "answer": "ByteOn-RS keeps the design, colours and themes of ByteOn on a new Rust engine.",
+ "steps": [
+  {
+   "image": "tour/1.webp",
+   "focus": [50, 50, 1],
+   "title": "A familiar overview",
+   "text": "The same layout as ByteOn, drawn by a new engine."
+  },
+  {
+   "image": "tour/2.webp",
+   "focus": [60, 60, 1.4],
+   "title": "Down to each core",
+   "text": "Total load, speed and the activity of every core."
+  },
+  {
+   "image": "tour/3.webp",
+   "focus": [60, 60, 1.4],
+   "title": "Grouped processes",
+   "text": "Search, sort, change priority, pause or end a whole app."
+  },
+  {
+   "image": "tour/4.webp",
+   "focus": [60, 50, 1.4],
+   "title": "Disk activity",
+   "text": "Read and write speed, and how full each drive is."
+  },
+  {
+   "image": "tour/5.webp",
+   "focus": [60, 60, 1.3],
+   "title": "All 27 themes",
+   "text": "Hover to preview a theme and click to apply it everywhere."
+  },
+  {
+   "image": "tour/6.webp",
+   "focus": [50, 40, 1.4],
+   "title": "An optional floating strip",
+   "text": "A small bar that stays on top, with the readings you choose."
+  }
+ ],
+ "features": [
+  "15 pages of live readings",
+  "A native taskbar monitor",
+  "Disk analyser with progress and Stop",
+  "CPU, GPU and system power",
+  "Click-through floating strip",
+  "No kernel driver and no background service"
+ ],
+ "flow": [
+  "Windows APIs",
+  "Rust sampler",
+  "egui and wgpu",
+  "Dashboard and taskbar"
+ ],
+ "facts": [
+  ["15", "pages"],
+  ["27", "themes"],
+  ["0", "kernel drivers"],
+  ["1.0 s", "refresh"]
+ ],
+ "stack": [
+  "Rust",
+  "egui",
+  "wgpu",
+  "Win32"
+ ],
+ "install": [
+  "Download the installer or the portable zip from GitHub Releases.",
+  "The installer needs no administrator rights.",
+  "For the portable version, extract the zip and run byteon-rs.exe.",
+  "If Windows SmartScreen shows a warning, choose More info, then Run anyway, only if you trust the download."
+ ],
+ "limits": "The taskbar monitor uses the main taskbar only, and ByteOn’s extra taskbar layouts are not included yet."
+}

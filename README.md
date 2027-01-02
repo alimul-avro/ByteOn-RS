@@ -1,28 +1,44 @@
-<p align="center">
-  <img src="assets/byteon-banner-1200x400.png" alt="ByteOn – System Monitor" width="820">
-</p>
+<!-- header:start (made from .github/website/card.json, so edit it there) -->
+<p align="center"><a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src=".github/website/banner.png" width="100%" alt="ByteOn-RS: ByteOn, rebuilt from the ground up in Rust."></a></p>
 
-<h1 align="center">ByteOn-RS</h1>
+<h1 align="center"><img src="assets/byteon-icon-128.png" height="44" align="top" alt=""> ByteOn-RS</h1>
 
-<p align="center">
-  <strong>ByteOn System Monitor rebuilt in Rust.</strong><br>
-  A native Windows dashboard with live hardware telemetry, a power meter, a grouped process manager, a native taskbar monitor and an optional floating strip.<br>
-  Zero kernel drivers. Zero .NET. Windows 10 / 11 (x64).
-</p>
+<p align="center"><strong>ByteOn, rebuilt from the ground up in Rust.</strong><br>The ByteOn system monitor rebuilt in Rust, with a power meter, a process manager and a floating strip.</p>
 
 <p align="center">
-  <a href="https://github.com/alimul-avro/ByteOn-RS/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/alimul-avro/ByteOn-RS?style=flat-square&label=Release&color=22C55E"></a>
-  <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0078D4?style=flat-square&logo=windows11&logoColor=white">
-  <img alt="Rust" src="https://img.shields.io/badge/Rust-2021%20edition-000000?style=flat-square&logo=rust&logoColor=white">
-  <img alt="UI" src="https://img.shields.io/badge/UI-egui%20%2B%20wgpu-EA5A1E?style=flat-square">
-  <img alt="Kernel drivers" src="https://img.shields.io/badge/Kernel%20drivers-zero-16A34A?style=flat-square">
-  <img alt="Tests" src="https://img.shields.io/badge/Tests-41%20passed-22C55E?style=flat-square">
-  <img alt="License" src="https://img.shields.io/badge/License-Anti--996%20v1.0-6366F1?style=flat-square">
+  <a href="https://github.com/alimul-avro/ByteOn-RS/releases/latest"><img src="https://img.shields.io/github/v/release/alimul-avro/ByteOn-RS?style=flat-square&label=version&color=b4501f" alt="Latest version"></a>
+  <img src="https://img.shields.io/badge/Windows-191420?style=flat-square" alt="Windows">
+  <img src="https://img.shields.io/badge/Rust-191420?style=flat-square" alt="Rust">
+  <img src="https://img.shields.io/badge/egui-191420?style=flat-square" alt="egui">
+  <img src="https://img.shields.io/badge/wgpu-191420?style=flat-square" alt="wgpu">
 </p>
 
----
+<p align="center">
+  <a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://img.shields.io/badge/Take%20the%20tour-b4501f?style=for-the-badge" alt="Take the tour"></a>
+  <a href="https://github.com/alimul-avro/ByteOn-RS/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Windows-191420?style=for-the-badge&logo=windows11&logoColor=white" alt="Download for Windows"></a>
+</p>
 
-<!-- tour:start (made from the release notes and the tour on alimul-avro.github.io, so edit it there) -->
+<p align="center"><sub><b>15</b> pages &nbsp;·&nbsp; <b>27</b> themes &nbsp;·&nbsp; <b>0</b> kernel drivers &nbsp;·&nbsp; <b>1.0 s</b> refresh</sub></p>
+<!-- header:end -->
+
+<!-- tour:start (made from .github/website/tour.json and the release notes, so edit it there) -->
+## Meet ByteOn-RS
+
+ByteOn-RS keeps the design, colours and themes of ByteOn on a new Rust engine.
+
+<table>
+<tr>
+<td width="33%" valign="top"><strong>Everything live</strong><br />15 pages of readings, down to each core.</td>
+<td width="33%" valign="top"><strong>On your taskbar</strong><br />A native taskbar monitor and a click-through floating strip.</td>
+<td width="33%" valign="top"><strong>See the watts</strong><br />CPU, GPU and system power.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><strong>Find what fills your drive</strong><br />A disk analyser with progress and a Stop button.</td>
+<td width="33%" valign="top"><strong>Familiar look</strong><br />The design, colours and themes of ByteOn.</td>
+<td width="33%" valign="top"><strong>Light and safe</strong><br />No kernel driver and no background service.</td>
+</tr>
+</table>
+
 ## What's new in v0.3.0
 
 - **Disk Analyzer tree view** (sidebar: **Disk Analyzer**, CLI: `--page analyzer`)
@@ -34,26 +50,26 @@
 
 ## Guided tour
 
-ByteOn, rebuilt from the ground up in Rust. **[Take the interactive tour](https://alimul-avro.github.io/projects/byteon-rs/)**
+**[Take the interactive tour](https://alimul-avro.github.io/projects/byteon-rs/)**, or see the steps here.
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-1-s.webp" width="100%" alt="ByteOn-RS: A familiar overview" /></a>
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src=".github/website/tour/1.webp" width="100%" alt="ByteOn-RS: A familiar overview" /></a>
 <p><strong>A familiar overview.</strong> The same layout as ByteOn, drawn by a new engine.</p>
 </td>
 <td width="50%" valign="top">
-<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-2-s.webp" width="100%" alt="ByteOn-RS: Down to each core" /></a>
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src=".github/website/tour/2.webp" width="100%" alt="ByteOn-RS: Down to each core" /></a>
 <p><strong>Down to each core.</strong> Total load, speed and the activity of every core.</p>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-3-s.webp" width="100%" alt="ByteOn-RS: Grouped processes" /></a>
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src=".github/website/tour/3.webp" width="100%" alt="ByteOn-RS: Grouped processes" /></a>
 <p><strong>Grouped processes.</strong> Search, sort, change priority, pause or end a whole app.</p>
 </td>
 <td width="50%" valign="top">
-<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-4-s.webp" width="100%" alt="ByteOn-RS: Disk activity" /></a>
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src=".github/website/tour/4.webp" width="100%" alt="ByteOn-RS: Disk activity" /></a>
 <p><strong>Disk activity.</strong> Read and write speed, and how full each drive is.</p>
 </td>
 </tr>
@@ -65,11 +81,11 @@ ByteOn, rebuilt from the ground up in Rust. **[Take the interactive tour](https:
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-5-s.webp" width="100%" alt="ByteOn-RS: All 27 themes" /></a>
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src=".github/website/tour/5.webp" width="100%" alt="ByteOn-RS: All 27 themes" /></a>
 <p><strong>All 27 themes.</strong> Hover to preview a theme and click to apply it everywhere.</p>
 </td>
 <td width="50%" valign="top">
-<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-6-s.webp" width="100%" alt="ByteOn-RS: An optional floating strip" /></a>
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src=".github/website/tour/6.webp" width="100%" alt="ByteOn-RS: An optional floating strip" /></a>
 <p><strong>An optional floating strip.</strong> A small bar that stays on top, with the readings you choose.</p>
 </td>
 </tr>
