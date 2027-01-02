@@ -8,6 +8,17 @@ updates:
     groups:
       cargo-dependencies:
         patterns: ["*"]
+    # A new major version needs changes in the app, so it is not proposed by itself. The 0.x
+    # versions of these break too, and they have to move together. Security updates still come.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eframe"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "egui*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "windows"
+        update-types: ["version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
