@@ -22,6 +22,62 @@
 
 ---
 
+<!-- tour:start (made from the release notes and the tour on alimul-avro.github.io, so edit it there) -->
+## What's new in v0.3.0
+
+- **Disk Analyzer tree view** (sidebar: **Disk Analyzer**, CLI: `--page analyzer`)
+- **Light by design:** scanning starts only on **Scan** or a quick pick, runs in one background thread and ends by itself (or on **Stop scan**). Nothing runs while the page is idle. The scan tree is held in memory only until you scan again, click **Clear results**, or close the app.
+- **Version shown from the build:** sidebar and About page read the version from package metadata, now 0.3.0.
+- 41 unit tests pass, including a new test for finding tree nodes by path.
+
+[Full release notes](https://github.com/alimul-avro/ByteOn-RS/releases/tag/v0.3.0)
+
+## Guided tour
+
+ByteOn, rebuilt from the ground up in Rust. **[Take the interactive tour](https://alimul-avro.github.io/projects/byteon-rs/)**
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-1-s.webp" width="100%" alt="ByteOn-RS: A familiar overview" /></a>
+<p><strong>A familiar overview.</strong> The same layout as ByteOn, drawn by a new engine.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-2-s.webp" width="100%" alt="ByteOn-RS: Down to each core" /></a>
+<p><strong>Down to each core.</strong> Total load, speed and the activity of every core.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-3-s.webp" width="100%" alt="ByteOn-RS: Grouped processes" /></a>
+<p><strong>Grouped processes.</strong> Search, sort, change priority, pause or end a whole app.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-4-s.webp" width="100%" alt="ByteOn-RS: Disk activity" /></a>
+<p><strong>Disk activity.</strong> Read and write speed, and how full each drive is.</p>
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>See the other 2 steps</b></summary>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-5-s.webp" width="100%" alt="ByteOn-RS: All 27 themes" /></a>
+<p><strong>All 27 themes.</strong> Hover to preview a theme and click to apply it everywhere.</p>
+</td>
+<td width="50%" valign="top">
+<a href="https://alimul-avro.github.io/projects/byteon-rs/"><img src="https://alimul-avro.github.io/home/img/tour/byteon-rs-6-s.webp" width="100%" alt="ByteOn-RS: An optional floating strip" /></a>
+<p><strong>An optional floating strip.</strong> A small bar that stays on top, with the readings you choose.</p>
+</td>
+</tr>
+</table>
+
+</details>
+<!-- tour:end -->
+
 ## Download and install
 
 Get the latest build from [GitHub Releases](https://github.com/alimul-avro/ByteOn-RS/releases/latest). Version **v0.3.0** assets:
