@@ -1,0 +1,27 @@
+{
+ "tag": "v0.3.0",
+ "day": "2026-12-27T08:56:26Z",
+ "notes": [
+  "Disk Analyzer tree view (sidebar: Disk Analyzer, CLI: --page analyzer)",
+  "Light by design: scanning starts only on Scan or a quick pick, runs in one background thread and ends by itself (or on Stop scan). Nothing runs while the page is idle. The scan tree is held in memory only until you scan again, click Clear results, or close the app.",
+  "Version shown from the build: sidebar and About page read the version from package metadata, now 0.3.0.",
+  "41 unit tests pass, including a new test for finding tree nodes by path."
+ ],
+ "files": [
+  {
+   "name": "ByteOn-RS-0.3.0-win64-portable.zip",
+   "url": "https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.3.0/ByteOn-RS-0.3.0-win64-portable.zip",
+   "size": 4024033
+  },
+  {
+   "name": "ByteOn-RS-0.3.0-win64-setup.exe",
+   "url": "https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.3.0/ByteOn-RS-0.3.0-win64-setup.exe",
+   "size": 4333568
+  },
+  {
+   "name": "SHA256SUMS.txt",
+   "url": "https://github.com/alimul-avro/ByteOn-RS/releases/download/v0.3.0/SHA256SUMS.txt",
+   "size": 199
+  }
+ ]
+}
